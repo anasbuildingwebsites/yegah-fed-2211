@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+    <meta charset='UTF-8'>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <script src='https://kit.fontawesome.com/f77600b8df.js' crossorigin='anonymous'></script>
+    <title>Navigator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap');
+
+body {
+    margin: 0;
+    padding: 0;
+    width: 100vw; height: 100vh;
+    font-family: 'Montserrat', sans-serif; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#map {
+    width: 100vw;
+    height: 100vh;
+    display: none;
+}
+
+.find-btn {
+    background: #943f97;
+    color: white;
+    height: 3em;
+    padding: 0 2em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    cursor: pointer;
+    border-radius: 1.5em;
+}
+
+.find-btn:hover {
+    background: #ae58b1;
+    box-shadow: 0 0 5px .5px gray;
+}
+
+.find-btn:active {
+    background: #943f97;
+    box-shadow: none;
+}
+  </style>
+</head>
+<body>
+<div class='find-btn'><i class='fa-solid fa-location-dot'></i>Where am I?</div>
+<div id='map'></div>
+<script src='https://cdnjs.cloudflare.com/ajax/libs/openlayers/2.11/OpenLayers.js'></script>
+  <script>
+    let btn = document.querySelector('.find-btn')
+let map_container = document.querySelector('#map')
+
+let zoom
+let map
+let position
+
+function anime() {
+        zoom += 0.1
+        map.setCenter(position, zoom)
+        if(zoom < 18) {
+                setTimeout(anime, 100)
+        }
+}
+       
+btn.addEventListener('click', function() {
+        btn.style.display = 'none'
+        map_container.style.display = 'block'
+        navigator.geolocation.getCurrentPosition(function(pos){
+                let lat = pos.coords.latitude
+                let lon = pos.coords.longitude
+
+                if(lat > 0) {
+                        alert("You're in the northern hemisphere!")
+                } else {
+                        alert("You're in the southern hemisphere!")
+                }
+
+                map = new OpenLayers.Map('map')
+
+                let map_layer = new OpenLayers.Layer.OSM()
+                let fromProj = new OpenLayers.Projection('EPSG:4326')
+                let toProj = new OpenLayers.Projection('EPSG:900913')
+
+                position = new OpenLayers.LonLat(lon, lat).transform(fromProj, toProj)
+                zoom = 1
+
+                map.addLayer(map_layer)
+                map.setCenter(position, zoom)
+
+                anime()
+        })
+})
+  </script>
+</body>
+</html>
